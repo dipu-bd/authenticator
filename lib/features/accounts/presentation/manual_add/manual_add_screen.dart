@@ -9,6 +9,7 @@ import '../../../../shared/widgets/toast.dart';
 import '../../domain/manual_account.dart';
 import '../../domain/otpauth.dart';
 import '../../domain/totp.dart';
+import '../../domain/totp_cache.dart';
 import 'manual_add_form.dart';
 import 'manual_add_preview.dart';
 
@@ -23,6 +24,7 @@ class _ManualAddScreenState extends State<ManualAddScreen> {
   final _issuer = TextEditingController();
   final _label = TextEditingController();
   final _secret = TextEditingController();
+  final _previewCache = TotpCache();
   bool _adv = false;
   String _alg = 'SHA-1';
   int _digits = 6;
@@ -110,6 +112,7 @@ class _ManualAddScreenState extends State<ManualAddScreen> {
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 30),
               children: [
                 ManualAddPreview(
+                  cache: _previewCache,
                   theme: theme,
                   valid: _valid,
                   secretText: _secret.text,

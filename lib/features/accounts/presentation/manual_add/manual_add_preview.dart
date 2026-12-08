@@ -5,8 +5,10 @@ import '../../../../shared/time/ticker.dart';
 import '../../../../shared/widgets/app_icons.dart';
 import '../../../../shared/widgets/countdown/countdown.dart';
 import '../../domain/totp.dart';
+import '../../domain/totp_cache.dart';
 
 class ManualAddPreview extends StatelessWidget {
+  final TotpCache cache;
   final AppTheme theme;
   final bool valid;
   final String secretText;
@@ -16,6 +18,7 @@ class ManualAddPreview extends StatelessWidget {
 
   const ManualAddPreview({
     super.key,
+    required this.cache,
     required this.theme,
     required this.valid,
     required this.secretText,
@@ -56,7 +59,13 @@ class ManualAddPreview extends StatelessWidget {
                   builder: (context, _, _) => Text(
                     valid
                         ? Totp.format(
-                            Totp.preview(secretText, period, digits, alg),
+                            Totp.preview(
+                              secretText,
+                              period,
+                              digits,
+                              alg,
+                              cache,
+                            ),
                           )
                         : '••• •••',
                     style: theme.mono(

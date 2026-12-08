@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:authenticator/features/accounts/domain/otpauth.dart';
 import 'package:authenticator/features/accounts/domain/totp.dart';
+import 'package:authenticator/features/accounts/domain/totp_cache.dart';
 import 'package:authenticator/features/vault/data/vault_crypto.dart';
 
 void main() {
@@ -37,6 +38,35 @@ void main() {
     );
     expect(codesAt(59), (current: '755224', next: '287082'));
     expect(codesAt(60), (current: '287082', next: '359152'));
+  });
+
+  test('ticks and rollover reuse generated codes until inputs change', () {
+    final cache = TotpCache();
+    var generations = 0;
+    String read(
+      int counter, {
+      String secret = 'key',
+      int period = 30,
+      int digits = 6,
+      String algorithm = 'SHA-1',
+    }) => cache.read(
+      secret: secret,
+      period: period,
+      digits: digits,
+      algorithm: algorithm,
+      counter: counter,
+      generate: () => (++generations).toString(),
+    );
+    for (var tick = 0; tick < 10; tick++) {
+      expect(read(0), '1');
+      expect(read(1), '2');
+    }
+    expect(read(1), '2');
+    expect(read(2), '3');
+    expect(read(2, secret: 'edited'), '4');
+    expect(read(2, period: 60), '5');
+    expect(read(2, digits: 8), '6');
+    expect(read(2, algorithm: 'SHA256'), '7');
   });
 
   test('code formatting groups digits', () {

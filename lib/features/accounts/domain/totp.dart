@@ -5,6 +5,7 @@ import 'package:hashlib/hashlib.dart'
     show BlockHashBase, HOTP, sha1, sha256, sha512;
 
 import 'account.dart';
+import 'totp_cache.dart';
 
 /// Real RFC 6238 TOTP generation backed by **hashlib** (HMAC-SHA + dynamic
 /// truncation over a base32-decoded secret).
@@ -14,6 +15,22 @@ import 'account.dart';
 /// with the time counter, which is exactly TOTP.
 class Totp {
   const Totp._();
+
+  // Weak keys let the cache expire with its account when the vault closes.
+  static final _accounts = Expando<TotpCache>();
+
+  static String _accountCode(Account account, int counter) {
+    final cache = _accounts[account] ??= TotpCache();
+    return cache.read(
+      secret: account.secret,
+      period: account.period,
+      digits: account.digits,
+      algorithm: account.algorithm,
+      counter: counter,
+      generate: () =>
+          _code(account.secret, counter, account.digits, account.algorithm),
+    );
+  }
 
   static int _nowSeconds() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
@@ -89,8 +106,7 @@ class Totp {
   static bool isValidSecret(String secret) => decodeSecret(secret) != null;
 
   /// Current code for an account.
-  static String codeFor(Account a) =>
-      _code(a.secret, window(a.period), a.digits, a.algorithm);
+  static String codeFor(Account a) => _accountCode(a, window(a.period));
 
   /// Current code and the code that will replace it at the next rollover.
   static ({String current, String next}) detailCodes(
@@ -101,24 +117,27 @@ class Totp {
         ? _nowSeconds()
         : at.millisecondsSinceEpoch ~/ 1000;
     final first = seconds ~/ a.period;
-    return (
-      current: _code(a.secret, first, a.digits, a.algorithm),
-      next: _code(a.secret, first + 1, a.digits, a.algorithm),
-    );
+    return (current: _accountCode(a, first), next: _accountCode(a, first + 1));
   }
 
   /// Code for arbitrary parameters (manual-entry live preview).
   static String preview(
     String secret,
     int period,
-    int digits, [
-    String algorithm = 'SHA-1',
-  ]) => _code(
-    secret.replaceAll(RegExp(r'\s'), ''),
-    window(period),
-    digits,
-    algorithm,
-  );
+    int digits,
+    String algorithm,
+    TotpCache cache,
+  ) {
+    final counter = window(period);
+    return cache.read(
+      secret: secret,
+      period: period,
+      digits: digits,
+      algorithm: algorithm,
+      counter: counter,
+      generate: () => _code(secret, counter, digits, algorithm),
+    );
+  }
 
   /// Group digits: 6 → `NNN NNN`, 8 → `NNNN NNNN`.
   static String format(String code) {
