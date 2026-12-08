@@ -33,6 +33,8 @@ class _MemoryKeys extends Fake implements SecureKeyStore {
 }
 
 void main() {
+  Future<bool> unexpectedPreview(int total, int newKeys) =>
+      fail('Unexpected import preview');
   late _MemoryStore store;
   late AppController vault;
   final first = OtpAuth.parse('otpauth://totp/First?secret=JBSWY3DPEHPK3PXP')!;
@@ -77,16 +79,57 @@ void main() {
       await other.createVault('654321');
       await other.addAccount(first);
       Future<String?> pick() async => other.exportEncrypted();
-      expect(await restoreBackup(vault, pick, () async => null), isNull);
+      expect(
+        await restoreBackup(vault, pick, () async => null, unexpectedPreview),
+        isNull,
+      );
       await expectLater(
-        restoreBackup(vault, pick, () async => '000000'),
+        restoreBackup(vault, pick, () async => '000000', unexpectedPreview),
         throwsFormatException,
       );
-      expect(await restoreBackup(vault, pick, () async => '654321'), 1);
-      expect(await restoreBackup(vault, pick, () async => '654321'), 0);
+      Future<int?> review(int expectedNew, bool approve) => restoreBackup(
+        vault,
+        pick,
+        () async => '654321',
+        (total, newKeys) async {
+          expect(total, 1);
+          expect(newKeys, expectedNew);
+          return approve;
+        },
+      );
+      expect(await review(1, false), isNull);
+      expect(vault.count, 0);
+      expect(await review(1, true), 1);
+      expect(await review(0, false), isNull);
       expect(await vault.importAccounts([second, second]), 1);
     },
   );
+
+  test('invalid and cancelled imports preserve existing accounts', () async {
+    await vault.addAccount(first);
+    await vault.addAccount(second);
+    final saved = store.blob;
+    Future<String?> pick() async => 'broken';
+    await expectLater(
+      restoreBackup(vault, pick, () async => '123456', unexpectedPreview),
+      throwsFormatException,
+    );
+    expect(
+      await restoreBackup(vault, pick, () async => null, unexpectedPreview),
+      isNull,
+    );
+    expect(
+      await restoreBackup(
+        vault,
+        () async => null,
+        () => fail('Unexpected PIN prompt'),
+        unexpectedPreview,
+      ),
+      isNull,
+    );
+    expect(vault.count, 2);
+    expect(store.blob, saved);
+  });
 
   test('setup URI preserves settings and escaped account labels', () {
     final account = first.copyWith(

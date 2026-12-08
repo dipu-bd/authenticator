@@ -15,18 +15,20 @@ void showExportSheet({
   showAppSheet(
     context: context,
     theme: theme,
-    title: 'Back up or restore vault',
-    builder: (ctx) => ExportVaultSheet(
-      theme: theme,
-      count: count,
-      onExport: () {
-        Navigator.pop(ctx);
-        onExport();
-      },
-      onImport: () {
-        Navigator.pop(ctx);
-        onImport();
-      },
+    title: 'Vault backup',
+    builder: (ctx) => SingleChildScrollView(
+      child: ExportVaultSheet(
+        theme: theme,
+        count: count,
+        onExport: () {
+          Navigator.pop(ctx);
+          onExport();
+        },
+        onImport: () {
+          Navigator.pop(ctx);
+          onImport();
+        },
+      ),
     ),
   );
 }

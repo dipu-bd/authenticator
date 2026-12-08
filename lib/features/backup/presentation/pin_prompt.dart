@@ -34,7 +34,7 @@ Future<String?> askBackupPin(BuildContext context, AppTheme theme) {
         TextButton(
           onPressed: () => Navigator.pop(ctx, pin),
           child: Text(
-            'Restore',
+            'Continue',
             style: theme.ui(
               size: 14,
               weight: FontWeight.w600,

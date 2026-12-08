@@ -6,6 +6,7 @@ import '../../../shared/widgets/toast.dart';
 import '../application/restore_backup.dart';
 import '../data/backup_file.dart';
 import 'export_vault_sheet.dart';
+import 'import_confirmation.dart';
 import 'pin_prompt.dart';
 
 void showBackupActions(BuildContext context) {
@@ -15,7 +16,7 @@ void showBackupActions(BuildContext context) {
     theme: theme,
     count: AppScope.appOf(context).count,
     onExport: () => _exportToFile(context, theme),
-    onImport: () => _importFromFile(context, theme),
+    onImport: () => _openBackup(context, theme),
   );
 }
 
@@ -33,32 +34,43 @@ Future<void> _exportToFile(BuildContext context, AppTheme theme) async {
   }
 }
 
-Future<void> _importFromFile(BuildContext context, AppTheme theme) async {
+Future<void> _openBackup(BuildContext context, AppTheme theme) async {
   final app = AppScope.appOf(context);
-  final int? added;
+  String message;
   try {
-    added = await restoreBackup(
+    final count = await restoreBackup(
       app,
       BackupFile.importBlob,
       () async => context.mounted ? askBackupPin(context, theme) : null,
+      (total, newKeys) async =>
+          context.mounted &&
+          await confirmImport(context, theme, total, newKeys),
     );
+    if (count == null) return;
+    final accounts = "$count ${count == 1 ? 'account' : 'accounts'}";
+    if (context.mounted && app.isUnlocked) {
+      showAppToast(context, theme, 'Imported $accounts');
+    }
+    return;
   } on FormatException {
-    if (context.mounted) {
-      showAppToast(context, theme, 'Wrong PIN or corrupt file');
-    }
-    return;
+    message = 'Wrong PIN or corrupt file';
   } catch (_) {
-    if (context.mounted) {
-      showAppToast(context, theme, 'Could not restore the backup');
-    }
-    return;
+    message = 'Could not restore the backup';
   }
-  if (added == null) return;
-  if (context.mounted) {
-    showAppToast(
-      context,
-      theme,
-      'Imported $added ${added == 1 ? 'account' : 'accounts'}',
-    );
-  }
+  if (!context.mounted || !app.isUnlocked) return;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: theme.surface,
+      title: const Text('Import failed'),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Done'),
+        ),
+      ],
+    ),
+  );
 }
