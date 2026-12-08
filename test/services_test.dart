@@ -1,11 +1,20 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:authenticator/services/otpauth.dart';
-import 'package:authenticator/services/totp.dart';
-import 'package:authenticator/services/vault_crypto.dart';
+import 'package:authenticator/features/accounts/domain/otpauth.dart';
+import 'package:authenticator/features/accounts/domain/totp.dart';
+import 'package:authenticator/features/vault/data/vault_crypto.dart';
 
 void main() {
+  test('version 1 vault opens against an independent AES-GCM fixture', () {
+    // PBKDF2-SHA256 and AES-256-GCM generated with Node's crypto module.
+    const fixture =
+        'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGyEyw1v4LOg5BwJEglfe1dXFEo/jyJF/SY3kx1gFToHsemqaODtFhxJR95s=';
+    expect(
+      VaultCrypto.decryptWithPin(fixture, '123456').json,
+      '{"version":1,"accounts":[]}',
+    );
+  });
   test('base32 secret decodes to the RFC 6238 test key', () {
     // "GEZD..." is base32 of ASCII "12345678901234567890".
     final bytes = Totp.decodeSecret('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');

@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'bootstrap.dart';
-import 'state/app_controller.dart';
-import 'state/ticker.dart';
-import 'theme/app_theme.dart';
-import 'widgets/app_scope.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app/app_scope.dart';
+import 'app/bootstrap.dart';
+import 'features/unlock/presentation/unlock_screen.dart';
+import 'features/vault/application/app_controller.dart';
+import 'shared/theme/app_theme.dart';
+import 'shared/time/ticker.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,8 +25,36 @@ class _BitanonAppState extends State<BitanonApp> {
   final ThemeController _themeController = ThemeController();
   final AppController _appController = AppController();
 
+  final _navigator = GlobalKey<NavigatorState>();
+  final _away = Stopwatch();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_appController.isUnlocked) _away.start();
+      },
+      onResume: () {
+        if (!_away.isRunning) return;
+        _away.stop();
+        if (_appController.isUnlocked &&
+            _away.elapsed.inSeconds >= _appController.security.lockSeconds) {
+          _appController.lock();
+          _navigator.currentState?.pushAndRemoveUntil(
+            MaterialPageRoute<void>(builder: (_) => const UnlockScreen()),
+            (_) => false,
+          );
+        }
+        _away.reset();
+      },
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _themeController.dispose();
     _appController.dispose();
     super.dispose();
@@ -44,6 +74,7 @@ class _BitanonAppState extends State<BitanonApp> {
           themeController: _themeController,
           appController: _appController,
           child: MaterialApp(
+            navigatorKey: _navigator,
             title: 'Bitanon Authenticator',
             debugShowCheckedModeBanner: false,
             theme: _materialTheme(theme),

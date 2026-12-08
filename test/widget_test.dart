@@ -3,10 +3,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:authenticator/screens/onboarding_screen.dart';
-import 'package:authenticator/state/app_controller.dart';
-import 'package:authenticator/theme/app_theme.dart';
-import 'package:authenticator/widgets/app_scope.dart';
+import 'package:authenticator/features/unlock/presentation/onboarding/onboarding_screen.dart';
+import 'package:authenticator/features/vault/application/app_controller.dart';
+import 'package:authenticator/shared/theme/app_theme.dart';
+import 'package:authenticator/app/app_scope.dart';
 
 void main() {
   testWidgets('Onboarding renders its first slide', (
