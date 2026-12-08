@@ -90,32 +90,38 @@ class _ToastWidgetState extends State<_ToastWidget>
                 ),
               );
             },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-              decoration: BoxDecoration(
-                color: theme.dark
-                    ? const Color(0xFF1C1F27).withValues(alpha: 0.92)
-                    : Colors.white.withValues(alpha: 0.96),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: theme.borderHi),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x66000000),
-                    blurRadius: 30,
-                    offset: Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppIcon('check', size: 18, color: theme.accent),
-                  const SizedBox(width: 10),
-                  Text(
-                    widget.message,
-                    style: theme.ui(size: 14, weight: FontWeight.w600),
-                  ),
-                ],
+            child: Material(
+              type: MaterialType.transparency,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 11,
+                ),
+                decoration: BoxDecoration(
+                  color: theme.dark
+                      ? const Color(0xFF1C1F27).withValues(alpha: 0.92)
+                      : Colors.white.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: theme.borderHi),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      blurRadius: 30,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIcon('check', size: 18, color: theme.accent),
+                    const SizedBox(width: 10),
+                    Text(
+                      widget.message,
+                      style: theme.ui(size: 14, weight: FontWeight.w600),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

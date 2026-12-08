@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'navigation_inset.dart';
 
 /// Shows a styled bottom sheet matching the design (grabber + title + body).
 Future<T?> showAppSheet<T>({
@@ -12,6 +13,7 @@ Future<T?> showAppSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x8C000000),
     builder: (ctx) {
@@ -38,6 +40,7 @@ Future<T?> showAppSheet<T>({
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 34),
           child: SafeArea(
             top: false,
+            minimum: EdgeInsets.only(bottom: navigationInset(ctx)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

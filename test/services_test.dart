@@ -27,6 +27,18 @@ void main() {
     expect(Totp.isValidSecret('JBSWY3DPEHPK3PXP'), isTrue);
   });
 
+  test('the next code becomes current at the account period boundary', () {
+    final account = OtpAuth.parse(
+      'otpauth://totp/Test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&period=60',
+    )!;
+    ({String current, String next}) codesAt(int seconds) => Totp.detailCodes(
+      account,
+      at: DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
+    );
+    expect(codesAt(59), (current: '755224', next: '287082'));
+    expect(codesAt(60), (current: '287082', next: '359152'));
+  });
+
   test('code formatting groups digits', () {
     expect(Totp.format('123456'), '123 456');
     expect(Totp.format('12345678'), '1234 5678');

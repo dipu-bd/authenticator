@@ -6,7 +6,7 @@ import '../../../../shared/theme/app_theme.dart';
 import '../../../../shared/widgets/brand_tile.dart';
 import '../../../../shared/widgets/buttons.dart';
 import '../../../../shared/widgets/gradient_scaffold.dart';
-import '../../../../shared/widgets/meta_row.dart';
+import 'account_details_table.dart';
 import '../../../../shared/widgets/screen_header.dart';
 import '../../../../shared/widgets/toast.dart';
 import '../../domain/account.dart';
@@ -25,7 +25,6 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
-  bool _reveal = false;
   bool _flash = false;
 
   void _copy(Account acct, AppTheme theme) {
@@ -89,7 +88,11 @@ class _DetailScreenState extends State<DetailScreen> {
                       onPressed: () => _copy(acct, theme),
                     ),
                     const SizedBox(height: 22),
-                    _meta(theme, acct),
+                    AccountDetailsTable(
+                      key: ValueKey(acct.id),
+                      theme: theme,
+                      account: acct,
+                    ),
                     const SizedBox(height: 14),
                     AccountActions(acct: acct),
                   ],
@@ -119,47 +122,6 @@ class _DetailScreenState extends State<DetailScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _meta(AppTheme theme, Account acct) {
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.surface,
-        borderRadius: BorderRadius.circular(theme.radius),
-        border: Border.all(color: theme.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          MetaRow(
-            theme: theme,
-            label: 'Secret key',
-            value: _reveal ? acct.secret : '•••• •••• •••• ••••',
-            mono: true,
-            action: GestureDetector(
-              onTap: () => setState(() => _reveal = !_reveal),
-              child: Text(
-                _reveal ? 'Hide' : 'Reveal',
-                style: theme.ui(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: theme.accent,
-                ),
-              ),
-            ),
-          ),
-          MetaRow(theme: theme, label: 'Type', value: 'Time-based (TOTP)'),
-          MetaRow(theme: theme, label: 'Algorithm', value: acct.algorithm),
-          MetaRow(theme: theme, label: 'Digits', value: '${acct.digits}'),
-          MetaRow(
-            theme: theme,
-            label: 'Period',
-            value: '${acct.period}s',
-            last: true,
-          ),
-        ],
-      ),
     );
   }
 }

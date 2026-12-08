@@ -75,7 +75,7 @@ class _VaultScreenState extends State<VaultScreen> {
               ),
               Positioned(
                 right: 20,
-                bottom: 38,
+                bottom: 20,
                 child: GestureDetector(
                   onTap: () => openAddAccountSheet(context, theme),
                   child: Container(

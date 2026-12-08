@@ -37,8 +37,7 @@ class DetailCodeCard extends StatelessWidget {
           valueListenable: appTick,
           builder: (context, _, _) {
             final rem = Totp.remaining(account.period);
-            final code = Totp.codeFor(account);
-            final next = Totp.next(account);
+            final codes = Totp.detailCodes(account);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -63,7 +62,7 @@ class DetailCodeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  Totp.format(code),
+                  Totp.format(codes.current),
                   style: theme.mono(
                     size: 48,
                     weight: FontWeight.w700,
@@ -87,7 +86,7 @@ class DetailCodeCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      Totp.format(next),
+                      Totp.format(codes.next),
                       style: theme.mono(
                         size: 13,
                         weight: FontWeight.w500,

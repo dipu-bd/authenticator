@@ -92,9 +92,20 @@ class Totp {
   static String codeFor(Account a) =>
       _code(a.secret, window(a.period), a.digits, a.algorithm);
 
-  /// Code for the next window (detail "Next" preview).
-  static String next(Account a) =>
-      _code(a.secret, window(a.period) + 1, a.digits, a.algorithm);
+  /// Current code and the code that will replace it at the next rollover.
+  static ({String current, String next}) detailCodes(
+    Account a, {
+    DateTime? at,
+  }) {
+    final seconds = at == null
+        ? _nowSeconds()
+        : at.millisecondsSinceEpoch ~/ 1000;
+    final first = seconds ~/ a.period;
+    return (
+      current: _code(a.secret, first, a.digits, a.algorithm),
+      next: _code(a.secret, first + 1, a.digits, a.algorithm),
+    );
+  }
 
   /// Code for arbitrary parameters (manual-entry live preview).
   static String preview(
@@ -111,8 +122,12 @@ class Totp {
 
   /// Group digits: 6 → `NNN NNN`, 8 → `NNNN NNNN`.
   static String format(String code) {
-    if (code.length == 6) return '${code.substring(0, 3)} ${code.substring(3)}';
-    if (code.length == 8) return '${code.substring(0, 4)} ${code.substring(4)}';
+    if (code.length == 6) {
+      return '${code.substring(0, 3)} ${code.substring(3)}';
+    }
+    if (code.length == 8) {
+      return '${code.substring(0, 4)} ${code.substring(4)}';
+    }
     return code;
   }
 }

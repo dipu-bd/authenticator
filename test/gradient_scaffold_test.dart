@@ -25,6 +25,12 @@ void main() {
     expect(tester.getBottomLeft(find.byKey(content)).dy, 752);
 
     tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewPadding = FakeViewPadding.zero;
+    tester.view.systemGestureInsets = const FakeViewPadding(bottom: 32);
+    await tester.pump();
+    expect(tester.getBottomLeft(find.byKey(content)).dy, 768);
+
+    tester.view.padding = FakeViewPadding.zero;
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pump();
     expect(tester.getBottomLeft(find.byKey(content)).dy, 500);
