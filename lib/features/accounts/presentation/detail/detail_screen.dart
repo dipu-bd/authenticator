@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_scope.dart';
@@ -8,7 +7,7 @@ import '../../../../shared/widgets/buttons.dart';
 import '../../../../shared/widgets/gradient_scaffold.dart';
 import 'account_details_table.dart';
 import '../../../../shared/widgets/screen_header.dart';
-import '../../../../shared/widgets/toast.dart';
+import '../../../../shared/widgets/copy_text.dart';
 import '../../domain/account.dart';
 import '../../domain/totp.dart';
 import 'account_actions.dart';
@@ -27,13 +26,19 @@ class DetailScreen extends StatefulWidget {
 class _DetailScreenState extends State<DetailScreen> {
   bool _flash = false;
 
-  void _copy(Account acct, AppTheme theme) {
-    Clipboard.setData(ClipboardData(text: Totp.codeFor(acct)));
+  Future<void> _copy(Account acct, AppTheme theme) async {
+    final copied = await copyText(
+      context,
+      theme,
+      Totp.codeFor(acct),
+      '${acct.issuer} code copied',
+      sensitive: false,
+    );
+    if (!mounted || !copied) return;
     setState(() => _flash = true);
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) setState(() => _flash = false);
     });
-    showAppToast(context, theme, '${acct.issuer} code copied');
   }
 
   @override

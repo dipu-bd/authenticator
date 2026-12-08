@@ -14,7 +14,7 @@ class AccountCard extends StatefulWidget {
   final Account account;
   final AppTheme theme;
   final bool hideCodes;
-  final void Function(Account account, String code) onCopy;
+  final Future<bool> Function(Account account, String code) onCopy;
   final void Function(Account account) onOpen;
 
   const AccountCard({
@@ -33,13 +33,14 @@ class AccountCard extends StatefulWidget {
 class _AccountCardState extends State<AccountCard> {
   bool _flash = false;
 
-  void _copy() {
+  Future<void> _copy() async {
     final code = Totp.codeFor(widget.account);
+    final copied = await widget.onCopy(widget.account, code);
+    if (!mounted || !copied) return;
     setState(() => _flash = true);
     Future.delayed(const Duration(milliseconds: 400), () {
       if (mounted) setState(() => _flash = false);
     });
-    widget.onCopy(widget.account, code);
   }
 
   @override

@@ -1,8 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/theme/app_theme.dart';
-import '../../../../shared/widgets/toast.dart';
+import '../../../../shared/widgets/copy_text.dart';
 import '../../domain/account.dart';
 
 class AccountDetailsTable extends StatefulWidget {
@@ -22,15 +21,13 @@ class AccountDetailsTable extends StatefulWidget {
 class _AccountDetailsTableState extends State<AccountDetailsTable> {
   bool _revealed = false;
 
-  Future<void> _copySecret() async {
-    try {
-      await Clipboard.setData(ClipboardData(text: widget.account.secret));
-    } on PlatformException {
-      if (mounted) showAppToast(context, widget.theme, 'Unable to copy key');
-      return;
-    }
-    if (mounted) showAppToast(context, widget.theme, 'Secret key copied');
-  }
+  Future<bool> _copySecret() => copyText(
+    context,
+    widget.theme,
+    widget.account.secret,
+    'Secret key copied',
+    sensitive: true,
+  );
 
   @override
   Widget build(BuildContext context) {

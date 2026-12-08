@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_scope.dart';
@@ -6,7 +5,7 @@ import '../../../app/router.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_icons.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
-import '../../../shared/widgets/toast.dart';
+import '../../../shared/widgets/copy_text.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/detail/detail_screen.dart';
 import '../../backup/presentation/backup_actions.dart';
@@ -42,10 +41,13 @@ class _VaultScreenState extends State<VaultScreen> {
     super.dispose();
   }
 
-  void _copy(Account a, String code) {
-    Clipboard.setData(ClipboardData(text: code));
-    showAppToast(context, AppScope.themeOf(context), '${a.issuer} code copied');
-  }
+  Future<bool> _copy(Account a, String code) => copyText(
+    context,
+    AppScope.themeOf(context),
+    code,
+    '${a.issuer} code copied',
+    sensitive: false,
+  );
 
   @override
   Widget build(BuildContext context) {
