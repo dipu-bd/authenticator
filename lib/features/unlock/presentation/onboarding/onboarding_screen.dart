@@ -25,7 +25,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return GradientScaffold(
       theme: theme,
-      safeBottom: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
         child: Column(

@@ -99,7 +99,6 @@ class _PinScreenState extends State<PinScreen>
 
     return GradientScaffold(
       theme: theme,
-      safeBottom: true,
       child: Stack(
         children: [
           if (widget.onCancel != null)

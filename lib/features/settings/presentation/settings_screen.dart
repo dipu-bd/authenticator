@@ -82,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           detailWidget: _link(
                             theme,
                             'cipherlib',
-                            'https://github.com/bitanon/cipherlib',
+                            'https://bitanon.dev/cipherlib/',
                           ),
                         ),
                         SettingsRow(
@@ -92,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           detailWidget: _link(
                             theme,
                             'hashlib',
-                            'https://github.com/bitanon/hashlib',
+                            'https://bitanon.dev/hashlib/',
                           ),
                         ),
                         SettingsRow(
